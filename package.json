@@ -29,10 +29,10 @@
   "devDependencies": {
     "@google/clasp": "^3.4.1",
     "@tailwindcss/cli": "^4.3.5",
-    "@types/google-apps-script": "^2.0.15",
+    "@types/google-apps-script": "^2.0.16",
     "@vitest/coverage-v8": "catalog:",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
+    "lint-staged": "^17.6.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "typescript-js-api": "npm:typescript@^6.0.3",
