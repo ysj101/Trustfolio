@@ -41,7 +41,7 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
   //   解除条件: picomatch 2.3.2 以上（または picomatch を同梱しない構成）の vite-plus へ
   //     更新した時点で削除する。
   {
-    bundle: '@voidzero-dev/vite-plus-core@8.3.8000',
+    bundle: '@voidzero-dev/vite-plus-core@8.3.8001',
     package: 'picomatch',
     version: '2.3.1',
     ghsaIds: ['GHSA-3v7f-55p6-f55p', 'GHSA-c2c7-rcm5-vvqj'],
@@ -55,7 +55,7 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
   //     （scripts/build-styles.sh）が vite を介さずに生成する。解析する CSS も外部から入力されない。
   //   解除条件: postcss-selector-parser 7.1.6 以上を同梱した vite-plus へ更新した時点で削除する。
   {
-    bundle: '@voidzero-dev/vite-plus-core@8.3.8000',
+    bundle: '@voidzero-dev/vite-plus-core@8.3.8001',
     package: 'postcss-selector-parser',
     version: '7.1.0',
     ghsaIds: ['GHSA-rj75-hqrm-r3gf'],
@@ -93,7 +93,7 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
   //     vite-plus へ更新した時点で削除する。削除するときは、vite.config.ts の forbidDevServerProxy
   //     プラグインと、その検証の tests/vite.config.test.ts も削除する。
   {
-    bundle: '@voidzero-dev/vite-plus-core@8.3.8000',
+    bundle: '@voidzero-dev/vite-plus-core@8.3.8001',
     package: 'follow-redirects',
     version: '1.16.0',
     ghsaIds: ['GHSA-8r9p-f939-6h3c', 'GHSA-mrwp-f3q8-3g9p', 'GHSA-q3jh-wrc6-jgq8'],
@@ -121,12 +121,12 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
   //     vite.config.ts の test に api・ui・browser のいずれかを設定するとき、または vp dev・vp preview を
   //     使い始めるときは、上記の前提が崩れるため、設定する前に本例外を再評価する。
   {
-    bundle: '@voidzero-dev/vite-plus-core@8.3.8000',
+    bundle: '@voidzero-dev/vite-plus-core@8.3.8001',
     package: 'ws',
     version: '8.22.2',
     ghsaIds: ['GHSA-37g9-w4hg-h9qr'],
   },
-  // cross-spawn 7.0.6（vite-plus の dist/command-rY79K5NI.js に同梱）
+  // cross-spawn 7.0.6（vite-plus の dist/command-<ハッシュ>.js に同梱。ハッシュは vite-plus の版ごとに変わる）
   //   理由: 修正版（7.1.0。2026-11-29 公開。日付は日本時間）は公開済みだが、同梱されたコピーには
   //     pnpm-workspace.yaml の overrides（cross-spawn@>=7.0.0 <7.1.0 → 7.1.0 以上）が効かない。
   //     2026-12-04 に、アドバイザリの公表（GHSA-ghv9-86vm-4v8m は 2026-12-01、GHSA-m6qr-m48x-3xhh は
@@ -147,12 +147,12 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
   //     時点で削除する。CI または開発環境に Windows を加えるときは、上記の前提が崩れるため、加える前に
   //     本例外を再評価する。
   {
-    bundle: 'vite-plus@1.7.0',
+    bundle: 'vite-plus@1.8.0',
     package: 'cross-spawn',
     version: '7.0.6',
     ghsaIds: ['GHSA-ghv9-86vm-4v8m', 'GHSA-m6qr-m48x-3xhh'],
   },
-  // minimatch 11.0.5（vite-plus の dist/editor-qz_dJhs0.js に同梱）
+  // minimatch 11.0.5（vite-plus の dist/editor-<ハッシュ>.js に同梱。ハッシュは vite-plus の版ごとに変わる）
   //   理由: 修正版（GHSA-cf2h-pxjq-68xw は 11.0.7。GHSA-c859-jr93-m5j4・GHSA-hqmv-qgp3-jx75 は 11.0.8。
   //     いずれも 2026-11-11 公開。日付は日本時間）は公開済みだが、同梱されたコピーには overrides が
   //     効かない。2026-12-04 に、アドバイザリの公表（2026-12-02）を受けて追加した。同日時点の最新版である
@@ -172,7 +172,7 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
   //   解除条件: minimatch 11.0.8 以上（または minimatch を同梱しない構成）の vite-plus へ更新した
   //     時点で削除する。
   {
-    bundle: 'vite-plus@1.7.0',
+    bundle: 'vite-plus@1.8.0',
     package: 'minimatch',
     version: '11.0.5',
     ghsaIds: ['GHSA-c859-jr93-m5j4', 'GHSA-cf2h-pxjq-68xw', 'GHSA-hqmv-qgp3-jx75'],
