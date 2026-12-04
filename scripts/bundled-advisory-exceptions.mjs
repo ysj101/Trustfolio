@@ -98,4 +98,83 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
     version: '1.16.0',
     ghsaIds: ['GHSA-8r9p-f939-6h3c', 'GHSA-mrwp-f3q8-3g9p', 'GHSA-q3jh-wrc6-jgq8'],
   },
+  // ws 8.22.2（@voidzero-dev/vite-plus-core の dist/vite/node/chunks/node.js に同梱）
+  //   理由: 修正版（8.23.0。2026-11-13 公開。日付は日本時間）は公開済みだが、同梱されたコピーには
+  //     pnpm-workspace.yaml の overrides（ws@>=8.0.0 <8.23.0 → 8.23.0 以上）が効かない。2026-12-04 に、
+  //     アドバイザリの公表（2026-12-02）を受けて追加した。同日時点の最新版である vite-plus 1.8.0 が指定する
+  //     @voidzero-dev/vite-plus-core 8.3.8001 も 8.22.2 を同梱しており、vite-plus の更新では解消できない
+  //     （issue #322）。
+  //   影響経路の評価: vite の WebSocket サーバーを生成する処理（createWebSocketServer）だけが使う。
+  //     この処理は vite のサーバーを生成する処理（_createServer）から呼ばれ、解決後の server.ws が
+  //     false のときは、ws を使わない何もしない実装を返す。本リポジトリは開発サーバー（vp dev）と
+  //     プレビューサーバー（vp preview）を使わず、vp build は vite のサーバーを生成しない。Vitest は
+  //     内部で vite のサーバーを生成するが、test.api・test.ui・test.browser がいずれも未設定のときは
+  //     test.api を `{ middlewareMode: true }` に解決し、その場合は server.ws を false にする
+  //     （Vitest の resolveApiServerConfig と vitest:config:server プラグイン）。本リポジトリの
+  //     vite.config.ts の test は api・ui・browser を設定していないため、vp test で解決される server.ws は
+  //     false であり、ws の WebSocket サーバーは生成されない（vp test の実行時の解決済み設定で確認した）。
+  //     GHSA-37g9-w4hg-h9qr（接続相手が読み取りを止めたまま Ping を送り続けると、自動応答の Pong が
+  //     際限なくバッファされてメモリが枯渇する）は、ws が接続を受け付けた場合にだけ成立する。
+  //     本リポジトリでは ws が接続を受け付けることがないため、成立しない。
+  //     GAS へデプロイする成果物には含まれない。
+  //   解除条件: ws 8.23.0 以上（または ws を同梱しない構成）の vite-plus へ更新した時点で削除する。
+  //     vite.config.ts の test に api・ui・browser のいずれかを設定するとき、または vp dev・vp preview を
+  //     使い始めるときは、上記の前提が崩れるため、設定する前に本例外を再評価する。
+  {
+    bundle: '@voidzero-dev/vite-plus-core@8.3.8000',
+    package: 'ws',
+    version: '8.22.2',
+    ghsaIds: ['GHSA-37g9-w4hg-h9qr'],
+  },
+  // cross-spawn 7.0.6（vite-plus の dist/command-rY79K5NI.js に同梱）
+  //   理由: 修正版（7.1.0。2026-11-29 公開。日付は日本時間）は公開済みだが、同梱されたコピーには
+  //     pnpm-workspace.yaml の overrides（cross-spawn@>=7.0.0 <7.1.0 → 7.1.0 以上）が効かない。
+  //     2026-12-04 に、アドバイザリの公表（GHSA-ghv9-86vm-4v8m は 2026-12-01、GHSA-m6qr-m48x-3xhh は
+  //     2026-12-04）を受けて追加した。同日時点の最新版である vite-plus 1.8.0（2026-11-24 公開）は
+  //     修正版より前に公開されており、7.0.6 を同梱しているため、vite-plus の更新では解消できない
+  //     （issue #322）。
+  //   影響経路の評価: vite-plus の CLI が子プロセスを起動する処理（runCommand・runCommandSilently ほか）が
+  //     使う。このチャンクを読み込むのは、vpx、vp create、vp migrate、vp config と、vp lint --init・
+  //     vp fmt --init・vp fmt --migrate が設定ファイルを整形する処理である。本リポジトリでは、vite-plus の
+  //     更新手順で vp migrate を実行する。GHSA-ghv9-86vm-4v8m（バッチファイルへ渡す引数のエスケープ漏れに
+  //     よるコマンド注入）と GHSA-m6qr-m48x-3xhh（二重引用符の前のバックスラッシュの扱いの誤りによる
+  //     引数の注入）は、いずれも Windows で cmd.exe を介してコマンドを起動する場合にだけ成立する。
+  //     同梱されたコピーの parseNonShell は、process.platform が win32 でなければ、引数をエスケープする
+  //     処理（escape.js）を呼ばずに引数をそのまま返す。本リポジトリの CI はすべて Linux（ubuntu-slim /
+  //     ubuntu-latest）で動作し、README.md のセットアップ手順が対象とする開発環境は macOS と Linux である。
+  //     したがって、該当する処理は実行されない。GAS へデプロイする成果物には含まれない。
+  //   解除条件: cross-spawn 7.1.0 以上（または cross-spawn を同梱しない構成）の vite-plus へ更新した
+  //     時点で削除する。CI または開発環境に Windows を加えるときは、上記の前提が崩れるため、加える前に
+  //     本例外を再評価する。
+  {
+    bundle: 'vite-plus@1.7.0',
+    package: 'cross-spawn',
+    version: '7.0.6',
+    ghsaIds: ['GHSA-ghv9-86vm-4v8m', 'GHSA-m6qr-m48x-3xhh'],
+  },
+  // minimatch 11.0.5（vite-plus の dist/editor-qz_dJhs0.js に同梱）
+  //   理由: 修正版（GHSA-cf2h-pxjq-68xw は 11.0.7。GHSA-c859-jr93-m5j4・GHSA-hqmv-qgp3-jx75 は 11.0.8。
+  //     いずれも 2026-11-11 公開。日付は日本時間）は公開済みだが、同梱されたコピーには overrides が
+  //     効かない。2026-12-04 に、アドバイザリの公表（2026-12-02）を受けて追加した。同日時点の最新版である
+  //     vite-plus 1.8.0 も 11.0.5 を同梱しており、vite-plus の更新では解消できない（issue #322）。
+  //   影響経路の評価: このチャンクを読み込むのは vp create と vp migrate だけである。vite-plus は
+  //     minimatch を、ワークスペースの定義（pnpm-workspace.yaml の packages 等）のパターンとプロジェクトの
+  //     パスとの照合（updateWorkspaceConfig）と、vp migrate が移行元の設定ファイルから読み取った
+  //     パターン（テストの include・exclude 等）とプロジェクト内のファイルのパスとの照合に使う。
+  //     本リポジトリでは、vite-plus の更新手順で vp migrate を実行し、照合するパターンは本リポジトリの
+  //     設定ファイルに由来する。GHSA-cf2h-pxjq-68xw（ワイルドカードだけのパス要素を多数並べたパターンの
+  //     コンパイルが要素数の 2 乗の時間を要する）と GHSA-hqmv-qgp3-jx75（大きく展開されるパターンを
+  //     モジュール内のキャッシュが保持し続けてメモリが枯渇する）は、いずれも攻撃者がパターンを指定できる
+  //     場合に成立するが、本リポジトリではパターンを外部から受け取らない。GHSA-c859-jr93-m5j4
+  //     （minimatch.escape() の出力が、元の文字列そのもの以外にも一致する、または一致しない）は
+  //     minimatch.escape() を呼び出す場合にだけ成立するが、vite-plus のコードは minimatch.escape() を
+  //     呼び出さない。GAS へデプロイする成果物には含まれない。
+  //   解除条件: minimatch 11.0.8 以上（または minimatch を同梱しない構成）の vite-plus へ更新した
+  //     時点で削除する。
+  {
+    bundle: 'vite-plus@1.7.0',
+    package: 'minimatch',
+    version: '11.0.5',
+    ghsaIds: ['GHSA-c859-jr93-m5j4', 'GHSA-cf2h-pxjq-68xw', 'GHSA-hqmv-qgp3-jx75'],
+  },
 ];
