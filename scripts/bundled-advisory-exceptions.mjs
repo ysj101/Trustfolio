@@ -127,30 +127,37 @@ export const BUNDLED_ADVISORY_EXCEPTIONS = [
     ghsaIds: ['GHSA-37g9-w4hg-h9qr'],
   },
   // cross-spawn 7.0.6（vite-plus の dist/command-<ハッシュ>.js に同梱。ハッシュは vite-plus の版ごとに変わる）
-  //   理由: 修正版（7.1.0。2026-11-29 公開。日付は日本時間）は公開済みだが、同梱されたコピーには
-  //     pnpm-workspace.yaml の overrides（cross-spawn@>=7.0.0 <7.1.0 → 7.1.0 以上）が効かない。
+  //   理由: 修正版（既存の 2 件は 7.1.0、GHSA-w3gc-668g-rf8f は 7.1.1。ともに 2026-11-29 公開。
+  //     日付は日本時間）は公開済みだが、同梱されたコピーには pnpm-workspace.yaml の
+  //     overrides（cross-spawn@>=7.0.0 <7.1.1 → 7.1.1 以上）が効かない。
   //     2026-12-04 に、アドバイザリの公表（GHSA-ghv9-86vm-4v8m は 2026-12-01、GHSA-m6qr-m48x-3xhh は
   //     2026-12-04）を受けて追加した。同日時点の最新版である vite-plus 1.8.0（2026-11-24 公開）は
   //     修正版より前に公開されており、7.0.6 を同梱しているため、vite-plus の更新では解消できない
   //     （issue #322）。
+  //     2026-12-06 に GHSA-w3gc-668g-rf8f（2026-12-05 公表）を追加した。npm の最新版である
+  //     vite-plus 1.9.0 の配布物も 7.0.6 を同梱しており、更新では解消できない（issue #324）。
   //   影響経路の評価: vite-plus の CLI が子プロセスを起動する処理（runCommand・runCommandSilently ほか）が
   //     使う。このチャンクを読み込むのは、vpx、vp create、vp migrate、vp config と、vp lint --init・
   //     vp fmt --init・vp fmt --migrate が設定ファイルを整形する処理である。本リポジトリでは、vite-plus の
   //     更新手順で vp migrate を実行する。GHSA-ghv9-86vm-4v8m（バッチファイルへ渡す引数のエスケープ漏れに
   //     よるコマンド注入）と GHSA-m6qr-m48x-3xhh（二重引用符の前のバックスラッシュの扱いの誤りによる
-  //     引数の注入）は、いずれも Windows で cmd.exe を介してコマンドを起動する場合にだけ成立する。
+  //     引数の注入）、GHSA-w3gc-668g-rf8f（コマンドの引用符・区切り文字や子プロセスの PATHEXT により
+  //     バッチファイルの判定を回避した場合のコマンド注入）は、いずれも Windows で cmd.exe を介して
+  //     コマンドを起動する場合にだけ成立する。
   //     同梱されたコピーの parseNonShell は、process.platform が win32 でなければ、引数をエスケープする
-  //     処理（escape.js）を呼ばずに引数をそのまま返す。本リポジトリの CI はすべて Linux（ubuntu-slim /
+  //     処理（escape.js）と cmd.exe の組み立てを呼ばずに引数をそのまま返す。spawn / spawnSync は
+  //     その結果を Node.js の child_process へ渡す。runCommand / runCommandSilently は shell を指定しない。
+  //     本リポジトリの CI はすべて Linux（ubuntu-slim /
   //     ubuntu-latest）で動作し、README.md のセットアップ手順が対象とする開発環境は macOS と Linux である。
   //     したがって、該当する処理は実行されない。GAS へデプロイする成果物には含まれない。
-  //   解除条件: cross-spawn 7.1.0 以上（または cross-spawn を同梱しない構成）の vite-plus へ更新した
+  //   解除条件: cross-spawn 7.1.1 以上（または cross-spawn を同梱しない構成）の vite-plus へ更新した
   //     時点で削除する。CI または開発環境に Windows を加えるときは、上記の前提が崩れるため、加える前に
   //     本例外を再評価する。
   {
     bundle: 'vite-plus@1.8.0',
     package: 'cross-spawn',
     version: '7.0.6',
-    ghsaIds: ['GHSA-ghv9-86vm-4v8m', 'GHSA-m6qr-m48x-3xhh'],
+    ghsaIds: ['GHSA-ghv9-86vm-4v8m', 'GHSA-m6qr-m48x-3xhh', 'GHSA-w3gc-668g-rf8f'],
   },
   // minimatch 11.0.5（vite-plus の dist/editor-<ハッシュ>.js に同梱。ハッシュは vite-plus の版ごとに変わる）
   //   理由: 修正版（GHSA-cf2h-pxjq-68xw は 11.0.7。GHSA-c859-jr93-m5j4・GHSA-hqmv-qgp3-jx75 は 11.0.8。

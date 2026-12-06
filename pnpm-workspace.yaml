@@ -66,7 +66,7 @@ overrides:
   proxy-addr@<2.0.8: ">=2.0.8 <3"
   source-map-js@<1.2.2: ">=1.2.2 <2"
   "@modelcontextprotocol/sdk@<1.31.0": ">=1.31.0 <2"
-  cross-spawn@>=7.0.0 <7.1.0: ">=7.1.0 <8"
+  cross-spawn@>=7.0.0 <7.1.1: ">=7.1.1 <8"
   ws@>=8.0.0 <8.23.0: ">=8.23.0 <9"
   # zod の GHSA-mrhx-c7xc-m3w5（issue #291）。clasp の宣言範囲（zod 3 系）の外の 4 系への強制であり、動作を
   # 確認した clasp の版に限る。判断理由・clasp を更新するときの手順は docs/UPGRADE_STRATEGY.md の

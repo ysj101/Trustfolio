@@ -10,6 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import { BUNDLED_ADVISORY_EXCEPTIONS } from '../../scripts/bundled-advisory-exceptions.mjs';
 import {
   BULK_ADVISORY_TIMEOUT_MS,
   BULK_ADVISORY_URL,
@@ -509,6 +510,57 @@ describe('scripts/check-bundled-advisories', () => {
   });
 
   describe('validateExceptions / evaluateFindings', () => {
+    it('cross-spawn の追加アドバイザリは評価済みの同梱元と版だけを許容する', () => {
+      // 前提: issue #324 の失敗ログで、cross-spawn 7.0.6 の追加アドバイザリを確認した。
+      // 事前条件: 実際の例外一覧を使い、同梱元・パッケージ・版・ID の各境界を照合する。
+      // 検証: 評価済みの組だけを許容し、境界の外の検出をすべて違反として残す。
+      const advisory = {
+        name: 'cross-spawn',
+        version: '7.0.6',
+        ghsaId: 'GHSA-w3gc-668g-rf8f',
+        severity: 'high',
+        title:
+          'cross-spawn: Command injection on Windows when the command is not a plain program name or path',
+        url: 'https://github.com/advisories/GHSA-w3gc-668g-rf8f',
+        vulnerableVersions: '>=7.0.0 <7.1.1',
+      };
+      const bundledPackage = { bundle: 'vite-plus@1.8.0', name: 'cross-spawn', version: '7.0.6' };
+      const exceptions = validateExceptions(BUNDLED_ADVISORY_EXCEPTIONS);
+      const result = evaluateFindings({
+        bundledPackages: [bundledPackage],
+        advisories: [advisory],
+        exceptions,
+        auditLevel: 'moderate',
+      });
+
+      expect(result.violations).toEqual([]);
+      expect(result.excepted).toEqual([{ ...advisory, bundle: bundledPackage.bundle }]);
+
+      for (const change of [
+        { bundle: 'vite-plus@1.9.0' },
+        { name: 'cross-spawn-未評価のパッケージ' },
+        { version: '7.1.0' },
+        { ghsaId: 'GHSA-xxxx-yyyy-zzzz' },
+      ]) {
+        const changedAdvisory = { ...advisory, ...change };
+        const changedPackage = { ...bundledPackage, ...change };
+        const changedResult = evaluateFindings({
+          bundledPackages: [changedPackage],
+          advisories: [changedAdvisory],
+          exceptions,
+          auditLevel: 'moderate',
+        });
+
+        expect(changedResult.excepted).toEqual([]);
+        expect(changedResult.violations).toEqual([
+          { ...changedAdvisory, bundle: changedPackage.bundle },
+        ]);
+        expect(changedResult.staleExceptions).toContain(
+          'vite-plus@1.8.0 cross-spawn@7.0.6 GHSA-w3gc-668g-rf8f'
+        );
+      }
+    });
+
     /** 同梱元 @voidzero-dev/vite-plus-core 1.1.0 の picomatch 2.3.1 を許容する例外。 */
     const PICOMATCH_EXCEPTION = {
       bundle: '@voidzero-dev/vite-plus-core@1.1.0',
